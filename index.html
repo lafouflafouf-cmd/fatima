@@ -1,244 +1,91 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<title>حبيبتي فاطمة</title>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<style>
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; background: radial-gradient(circle at center, #28140c, #0b0604 80%); color: #f4e4c1; font-family: "Amiri", serif; display: flex; align-items: center; justify-content: center; padding: 14px; }
-.stage { width: 100%; max-width: 960px; perspective: 2000px; }
-.book-cover { width: 340px; max-width: 92vw; min-height: 450px; margin: 0 auto; background: linear-gradient(135deg, #3c1d0f, #180a05 75%); border: 1.5px solid #c9a23f; border-right: 14px solid #150904; border-radius: 3px 12px 12px 3px; padding: 52px 24px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: -12px 0 0 #d9c7a3, -16px 0 0 #241108, 0 28px 65px rgba(0,0,0,0.88); }
-.book-cover h1 { margin: 0 0 32px; font-size: 2.2rem; line-height: 1.6; color: #f3d376; }
-.open-book { display: none; background: #231109; border: 2px solid #b89135; border-radius: 10px; padding: 10px; box-shadow: 0 28px 70px rgba(0,0,0,0.85); }
-.open-book.active { display: grid; grid-template-columns: 1fr 1fr; }
-.book-page { background: #fbf3e1; color: #24150c; min-height: 480px; padding: 20px 22px 14px; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.55s ease, opacity 0.45s ease; }
-.page-right { border-radius: 0 6px 6px 0; border-left: 1px solid rgba(90,58,22,0.25); transform-origin: left center; box-shadow: inset 18px 0 28px rgba(75,45,16,0.14), 4px 0 0 #e6d8bc, 8px 0 0 #d6c5a3; }
-.page-left { border-radius: 6px 0 0 6px; transform-origin: right center; box-shadow: inset -18px 0 28px rgba(75,45,16,0.14), -4px 0 0 #e6d8bc, -8px 0 0 #d6c5a3; }
-.leaf-next { transform: rotateY(-22deg); opacity: 0.7; }
-.leaf-prev { transform: rotateY(22deg); opacity: 0.7; }
-.prose-lines { font-size: 1.05rem; font-weight: 400; line-height: 1.48; text-align: right; }
-.prose-line { margin: 2px 0; }
-.page-num { font-size: 0.92rem; color: #6e4f23; margin-top: 8px; text-align: center; }
-.btn-gold, .controls button { background: #cfa73e; color: #190c06; border: none; padding: 8px 20px; min-width: 100px; white-space: nowrap; font-family: inherit; font-size: 1rem; font-weight: 700; border-radius: 5px; cursor: pointer; }
-.controls { display: none; gap: 10px; justify-content: center; margin-top: 14px; }
-@media (max-width: 720px) { .open-book.active { grid-template-columns: 1fr; } .book-page { min-height: 360px; } }
-</style>
-</head>
-<body>
-<main class="stage">
-  <section id="cover" class="book-cover">
-    <h1>حبيبتي فاطمة</h1>
-    <button id="openBtn" class="btn-gold" type="button">فتح الكتاب</button>
-  </section>
-  <div id="bookView">
-    <section class="open-book active" id="openBook" style="display:none;">
-      <article id="rightPage" class="book-page page-right"><div id="rightLines" class="prose-lines"></div><div id="rightNum" class="page-num"></div></article>
-      <article id="leftPage" class="book-page page-left"><div id="leftLines" class="prose-lines"></div><div id="leftNum" class="page-num"></div></article>
-    </section>
-    <div class="controls" id="controls" style="display:none;">
-      <button id="prevBtn" type="button">رجوع</button>
-      <button id="nextBtn" type="button">تقدم</button>
-    </div>
-  </div>
-</main>
-<script>
-var pages = [], spreadIndex = 0;
-pages.push([
-  "يَا فَاطِمَةُ، حِينَ يَهْدَأُ اللَّيْلُ وَيَصْمُتُ كُلُّ شَيْءٍ،",
-  "يَبْقَى اسْمُكِ وَحْدَهُ يَتَرَدَّدُ فِي قَلْبِي بِهُدُوءٍ دَافِئٍ،",
-  "كَأَنَّكِ النُّورُ الَّذِي يَهِبُ لِأَيَّامِي مَعْنَاهَا الْجَمِيلَ،",
-  "وَيَجْعَلُ الْعُمْرَ أَكْثَرَ طُمَأْنِينَةً وَسَلَامًا حَقِيقِيًّا.",
-  "فِي كُلِّ سَاعَةٍ تَمُرُّ يَزْدَادُ قُرْبُكِ فِي وِجْدَانِي،",
-  "حَتَّى صَارَتْ تَفَاصِيلُ يَوْمِي لَا تَكْتَمِلُ إِلَّا بِذِكْرَاكِ،",
-  "وَلَا يَهْدَأُ بَالِي إِلَّا حِينَ أَسْتَحْضِرُ طَيْفَكِ الْهَادِئَ.",
-  "أَنْتِ الْفَصْلُ الْأَجْمَلُ الَّذِي كَتَبَهُ الْقَدَرُ فِي حَيَاتِي.",
-  "كُلَّمَا مَرَّ طَيْفُكِ فِي خَاطِرِي تَفَتَّحَتْ أَبْوَابُ الْأَمَلِ،",
-  "وَأَصْبَحَتِ الْحُرُوفُ أَكْثَرَ قُدْرَةً عَلَى وَصْفِ مَا أَشْعُرُ بِهِ،",
-  "فَحُبُّكِ لَيْسَ عَابِرًا يَزُولُ مَعَ تَقَلُّبِ الْأَيَّامِ،",
-  "بَلْ هُوَ جَذْرٌ عَمِيقٌ يَنْمُو مَعَ كُلِّ نَبْضَةٍ فِي الصَّدْرِ."
-]);
-pages.push([
-  "فِي عَيْنَيْكِ سَكِينَةٌ تُشْبِهُ بَحْرًا صَافِيًا عِنْدَ الْفَجْرِ،",
-  "كُلَّمَا نَظَرْتُ إِلَيْكِ تَلَاشَى تَعَبُ الْأَيَّامِ مِنْ رُوحِي،",
-  "وَعَادَ إِلَى قَلْبِي ذَلِكَ الشُّعُورُ النَّقِيُّ بِالْحَيَاةِ،",
-  "الَّذِي لَا أَجِدُهُ إِلَّا فِي قُرْبِكِ وَحَدِيثِكِ الْعَذْبِ.",
-  "تَتَحَوَّلُ اللَّحَظَاتُ الْعَادِيَّةُ بِوُجُودِكِ إِلَى ذِكْرَيَاتٍ ثَمِينَةٍ،",
-  "وَيَصِيرُ لِلْكَلِمَاتِ مَعْنًى أَعْمَقُ وَأَصْدَقُ مِنْ ذِي قَبْلُ،",
-  "فَأَنْتِ لَسْتِ مُجَرَّدَ عَابِرَةٍ فِي أَيَّامِي،",
-  "بَلْ أَنْتِ الْجَوْهَرُ الَّذِي يَحْفَظُ لِلْقَلْبِ نَبْضَهُ الْجَمِيلَ.",
-  "حِينَ يَتَّسِعُ صَدْرِي لِذِكْرَاكِ يَضِيقُ كُلُّ هَمٍّ وَكَدَرٍ،",
-  "وَتَسْتَعِيدُ النَّفْسُ تَوَازُنَهَا كَأَنَّهَا تَسْتَرِيحُ فِي مَرْفَأٍ آمِنٍ،",
-  "فَيُدْرِكُ الْعَقْلُ قَبْلَ الْقَلْبِ أَنَّ وُجُودَكِ نِعْمَةٌ عَظِيمَةٌ،",
-  "تَسْتَحِقُّ كُلَّ الِامْتِنَانِ وَالْوَفَاءِ فِي كُلِّ حِينٍ."
-]);
-pages.push([
-  "أَنْتِ الْفِكْرَةُ الْأُولَى الَّتِي تَخْطُرُ بِبَالِي صَبَاحًا،",
-  "وَالْأُمْنِيَةُ الْأَجْمَلُ الَّتِي أَحْمِلُهَا مَعِي طَوَالَ النَّهَارِ،",
-  "لَوْ كَتَبْتُ عَنْكِ أَلْفَ صَفْحَةٍ لَمَا وَفَّيْتُكِ حَقَّكِ،",
-  "فَحُضُورُكِ فِي حَيَاتِي أَجْمَلُ مِنْ كُلِّ الْكَلِمَاتِ.",
-  "كُلَّمَا أَشْرَقَتْ شَمْسُ يَوْمٍ جَدِيدٍ تَجَدَّدَ شَوْقِي إِلَيْكِ،",
-  "وَوَجَدْتُ فِي حَدِيثِي مَعَكِ رَاحَةً لَا تُضَاهَى،",
-  "كَأَنَّكِ النَّسِيمُ الَّذِي يَمُرُّ عَلَى الْقَلْبِ فَيُنْعِشُهُ،",
-  "وَيَمْلَأُ أَيَّامِي بِالدِّفْءِ وَالْبَهْجَةِ وَالْأَمَلِ.",
-  "حِينَ تَبْدَأُ سَاعَاتُ الْيَوْمِ يَسْبِقُهَا طَيْفُكِ الْجَمِيلُ،",
-  "فَيَمْضِي كُلُّ شَيْءٍ بِسَلَاسَةٍ وَهُدُوءٍ لَا مَثِيلَ لَهُ،",
-  "كَأَنَّ وُجُودَكِ يُرَتِّبُ الْفَوْضَى فِي دَاخِلِي،",
-  "وَيَمْنَحُ الْقَلْبَ اطْمِئْنَانًا يَدُومُ حَتَّى آخِرِ اللَّيْلِ."
-]);
-pages.push([
-  "فِي صَوْتِكِ رِقَّةٌ تُعِيدُ لِلْقَلْبِ نَبْضَهُ الْهَادِئَ،",
-  "وَفِي ابْتِسَامَتِكِ رَبِيعٌ يُزْهِرُ فِي أَعْمَاقِي دُونَ مَوْعِدٍ،",
-  "أَرَاكِ فِي كُلِّ تَفَاصِيلِي الصَّغِيرَةِ وَالْكَبِيرَةِ،",
-  "كَأَنَّكِ الْجُزْءُ الْأَجْمَلُ الَّذِي اكْتَمَلَتْ بِهِ رُوحِي.",
-  "حِينَ تَبْتَسِمِينَ يَهْدَأُ كُلُّ ضَجِيجٍ حَوْلِي فَجْأَةً،",
-  "وَتَصِيرُ الدُّنْيَا أَرْحَبَ وَأَقْرَبَ إِلَى السَّكِينَةِ،",
-  "فَيُدْرِكُ قَلْبِي أَنَّ السَّعَادَةَ تَكْمُنُ فِي الْأَشْيَاءِ الصَّادِقَةِ،",
-  "وَأَنَّكِ أَصْدَقُ مَا عَرَفْتُ فِي هَذِهِ الْحَيَاةِ.",
-  "لَا أَحْتَاجُ إِلَى كَثِيرٍ مِنَ الْكَلَامِ لِأَفْهَمَكِ،",
-  "فَالْقُلُوبُ الَّتِي تَتَشَابَهُ فِي صِدْقِهَا تَتَلَاقَى بِصَمْتٍ،",
-  "وَتَبْقَى تِلْكَ الِابْتِسَامَةُ أَجْمَلَ مَا يُضِيءُ وَجْهَ الْأَيَّامِ،",
-  "وَيَبْعَثُ فِي الرُّوحِ فَرَحًا لَا يَشْبَهُهُ فَرَحٌ آخَرُ."
-]);
-pages.push([
-  "مَهْمَا طَالَتِ الْمَسَافَاتُ أَوْ تَبَاعَدَتِ الْأَوْقَاتُ بَيْنَنَا،",
-  "يَبْقَى مَكَانُكِ ثَابِتًا فِي الْقَلْبِ لَا يَتَغَيَّرُ أَبَدًا،",
-  "أَنْتِ الْمَلَاذُ الْآمِنُ حِينَ تَشْتَدُّ عَوَاصِفُ الدُّنْيَا،",
-  "وَالرَّفِيقَةُ الَّتِي يَطْمَئِنُّ إِلَيْهَا الْفُؤَادُ.",
-  "لَا يُضْعِفُ الْبُعْدُ مَا بَنَيْنَاهُ فِي الْقَلْبِ مِنْ مَوَدَّةٍ،",
-  "بَلْ يَزِيدُهُ ثَبَاتًا وَنُضْجًا مَعَ مُرُورِ الْأَيَّامِ،",
-  "فَالْقُلُوبُ الصَّادِقَةُ تَحْفَظُ وُدَّهَا رَغْمَ كُلِّ الظُّرُوفِ،",
-  "وَتَبْقَى عَلَى عَهْدِهَا مَهْمَا طَالَ الطَّرِيقُ.",
-  "حَتَّى فِي الْأَيَّامِ الَّتِي يَثْقُلُ فِيهَا السَّيْرُ،",
-  "يَكْفِي أَنْ أَتَذَكَّرَ صِدْقَ مَا يَجْمَعُنَا لِيَعُودَ الْعَزْمُ،",
-  "فَالْمَوَدَّةُ الْحَقِيقِيَّةُ لَا تَنْكَسِرُ أَمَامَ الْبُعْدِ،",
-  "بَلْ تَزْدَادُ صَلَابَةً وَإِشْرَاقًا مَعَ كُلِّ امْتِحَانٍ."
-]);
-pages.push([
-  "تَنْمُو مَحَبَّتُكِ فِي دَاخِلِي كَزَهْرَةٍ تَرْتَوِي بِالْوَفَاءِ،",
-  "يُرَافِقُنِي طَيْفُكِ فِي كُلِّ خُطْوَةٍ أَخْطُوهَا،",
-  "لَوْلَا وُجُودُكِ لَمَا عَرَفْتُ طَعْمَ السَّعَادَةِ الْحَقِيقِيَّةِ،",
-  "وَلَمَا أَشْرَقَ الصُّبْحُ فِي عَيْنَيَّ بِهَذَا الْبَهَاءِ.",
-  "أَشْعُرُ بِأَنَّكِ حَاضِرَةٌ فِي كُلِّ مَكَانٍ أَذْهَبُ إِلَيْهِ،",
-  "تُمْنَحِينِي عَزِيمَةً هَادِئَةً وَرُؤْيَةً أَكْثَرَ إِشْرَاقًا،",
-  "كَأَنَّ قُرْبَكِ سِرٌّ خَفِيٌّ يَحْفَظُ لِلرُّوحِ تَوَازُنَهَا،",
-  "وَيَجْعَلُ كُلَّ خُطْوَةٍ أَقْبَلُ عَلَيْهَا أَخَفَّ وَأَجْمَلَ.",
-  "كُلَّمَا تَقَدَّمْتُ فِي طَرِيقِي وَجَدْتُ أَثَرَ وُجُودِكِ مَعِي،",
-  "يُضِيءُ الزَّوَايَا الْخَافِتَةَ وَيُذَكِّرُنِي بِالْمَعْنَى الْأَسْمَى،",
-  "فَلَا أَشْعُرُ بِوَحْدَةٍ مَا دَامَ قَلْبِي يَحْفَظُ مَوَدَّتَكِ،",
-  "وَمَا دَامَتِ الرُّوحُ تَسْتَمِدُّ مِنْكِ نُورَهَا الْهَادِئَ."
-]);
-pages.push([
-  "أَغْفُو عَلَى ذِكْرَى جَمَالِ حُضُورِكِ الْهَادِئِ،",
-  "وَأَفِيقُ وَالْآمَالُ تَعْزِفُ لَحْنَ اسْمِكِ فِي صَدْرِي،",
-  "يَا سِرَّ إِحْسَاسِي وَمَرْفَأَ لَهْفَتِي الدَّائِمَةِ،",
-  "كُلُّ الْحُرُوفِ تَصْغُرُ أَمَامَ مَكَانَتِكِ فِي قَلْبِي.",
-  "فِي هُدُوءِ الْمَسَاءِ يَصْفُو الذِّهْنُ وَتَحْضُرِينَ بِوُضُوحٍ،",
-  "كَأَنَّ الْوَقْتَ يَتَوَقَّفُ لِيُتِيحَ لِلْقَلْبِ أَنْ يَتَأَمَّلَكِ،",
-  "فَتَظْهَرُ فِي كُلِّ مَعْنًى جَمِيلٍ مَلَامِحُ وُجُودِكِ،",
-  "وَيَبْقَى لِحَضُورِكِ فِي الرُّوحِ وَقْعٌ لَا يُنْسَى.",
-  "كُلَّمَا مَالَ اللَّيْلُ نَحْوَ السُّكُونِ وَالْوَقَارِ،",
-  "تَتَّضِحُ فِي الْقَلْبِ مَعَالِمُ الطُّمَأْنِينَةِ الَّتِي تَهَبِينَهَا،",
-  "فَيَشْعُرُ الْإِنْسَانُ أَنَّ لِلسَّكِينَةِ صُورَةً وَاسْمًا،",
-  "وَأَنَّ اسْمَكِ يَأْتِي فِي مُقَدِّمَةِ كُلِّ مَا يُطْمَئِنُ."
-]);
-pages.push([
-  "لَوْ تَعْلَمِينَ كَمْ يَشُدُّنِي الْحَنِينُ إِلَى لِقَائِكِ،",
-  "وَكَمْ أَحْمِلُ لَكِ فِي دَاخِلِي مِنْ مَوَدَّةٍ صَادِقَةٍ،",
-  "لَوَجَدْتِ فِي عَيْنَيَّ أَلْفَ حِكَايَةٍ وَحِكَايَةٍ،",
-  "تَرْوِي وَفَائِي وَشَوْقِي الَّذِي لَا يَنْتَهِي.",
-  "كُلُّ أُمْنِيَةٍ جَمِيلَةٍ أَتَمَنَّاهَا تَبْدَأُ بِكِ،",
-  "وَكُلُّ كَلِمَةٍ صَادِقَةٍ أَكْتُبُهَا تَجِدُ طَرِيقَهَا إِلَيْكِ،",
-  "لِأَنَّكِ الْمَعْنَى الَّذِي يَجْمَعُ شَتَاتَ الْأَيَّامِ،",
-  "وَيُعِيدُ لِلْقَلْبِ إِشْرَاقَهُ الْأَوَّلَ.",
-  "لَا تَخْفَتُ فِي الْوِجْدَانِ حَرَارَةُ الِانْتِظَارِ الْجَمِيلِ،",
-  "بَلْ تَبْقَى حَيَّةً تَنْبِضُ بِالْأَمَلِ وَالصَّبْرِ الْكَرِيمِ،",
-  "فَكُلُّ لَحْظَةٍ تَقْتَرِبُ بِالْأَيَّامِ تَحْمِلُ فِي طَيَّاتِهَا،",
-  "وَعْدًا بِأَنَّ اللِّقَاءَ الصَّادِقَ سَيَكُونُ أَجْمَلَ."
-]);
-pages.push([
-  "يَا بَهْجَةَ الْعُمْرِ الْجَمِيلِ وَأَجْمَلَ أَقْدَارِهِ،",
-  "يَا نَجْمَةً تُضِيءُ سَمَائِي وَلَا تَغِيبُ عَنْهَا أَبَدًا،",
-  "يَبْقَى اسْمُكِ الْمَحْفُورُ فِي أَعْمَاقِ وِجْدَانِي،",
-  "عَهْدَ الْوَفَاءِ وَمُهْجَتِي وَكُلَّ رَجَائِي.",
-  "فِي كُلِّ فَجْرٍ جَدِيدٍ يَتَجَدَّدُ يَقِينِي بِجَمَالِ أَيَّامِنَا،",
-  "وَيَزْدَادُ قَلْبِي اطْمِئْنَانًا بِأَنَّ الْأَجْمَلَ يَأْتِي،",
-  "مَا دَامَ فِي الْعُمْرِ مَوَدَّةٌ صَادِقَةٌ تَجْمَعُنَا،",
-  "وَنَبْضٌ يَحْفَظُ لِهَذِهِ الْحِكَايَةِ بَرِيقَهَا.",
-  "حَتَّى فِي الْأَوْقَاتِ الَّتِي تَتَزَاحَمُ فِيهَا الْأَفْكَارُ،",
-  "يَبْقَى لِصَوْتِ الضَّمِيرِ وَالْوَفَاءِ كَلِمَةٌ وَاضِحَةٌ،",
-  "تُؤَكِّدُ أَنَّ مَا بَنَيْنَاهُ فِي الْقَلْبِ يَسْتَحِقُّ الْحِفَاظَ،",
-  "وَأَنَّ الْأَيَّامَ الْقَادِمَةَ تَحْمِلُ فِي طَيَّاتِهَا الْخَيْرَ."
-]);
-pages.push([
-  "خِتَامًا يَا فَاطِمَةُ، يَا أَجْمَلَ حِكَايَةٍ عِشْتُهَا،",
-  "سَتَظَلُّ هَذِهِ الصَّفَحَاتُ شَاهِدَةً عَلَى مَكَانَتِكِ،",
-  "مَا دَامَ فِي الدُّنْيَا صَبَاحٌ مُشْرِقٌ وَنَبْضٌ حَيٌّ،",
-  "سَيَبْقَى ذِكْرُكِ فِي قَلْبِي وَحُرُوفِي وَالسَّلَامُ.",
-  "لَيْسَتْ هَذِهِ الْحُرُوفُ إِلَّا قَطْرَةً مِنْ بَحْرِ مَحَبَّتِكِ،",
-  "وَإِشَارَةً بَسِيطَةً لِمَا يَسْكُنُ الْقَلْبَ مِنْ تَقْدِيرٍ،",
-  "فَأَنْتِ الْأَثَرُ الْأَجْمَلُ الَّذِي لَا يَمْحُوهُ الزَّمَنُ،",
-  "وَالنُّورُ الْبَاقِي فِي كُلِّ فَصْلٍ مِنْ فُصُولِ الْعُمْرِ.",
-  "وَمَعَ طَيِّ كُلِّ صَفْحَةٍ فِي هَذَا الْكِتَابِ،",
-  "يَبْقَى الْأَصْلُ ثَابِتًا فِي الْمَكَانِ الَّذِي لَا يَزُولُ،",
-  "حَيْثُ يَلْتَقِي الصِّدْقُ بِالْوَفَاءِ فِي صَفَاءٍ دَائِمٍ،",
-  "وَتَبْقَى حِكَايَتُنَا عُنْوَانًا لِلْحُبِّ النَّقِيِّ."
-]);
-var coverEl = document.getElementById("cover"), openBookEl = document.getElementById("openBook"), controlsEl = document.getElementById("controls"), rightPageEl = document.getElementById("rightPage"), leftPageEl = document.getElementById("leftPage"), rightLinesEl = document.getElementById("rightLines"), leftLinesEl = document.getElementById("leftLines"), rightNumEl = document.getElementById("rightNum"), leftNumEl = document.getElementById("leftNum"), openBtnEl = document.getElementById("openBtn"), prevBtnEl = document.getElementById("prevBtn"), nextBtnEl = document.getElementById("nextBtn");
+  <meta charset="UTF-8" />
+  <title>Fatima Heart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      height: 100vh; overflow: hidden; cursor: pointer;
+      background: radial-gradient(circle, #2a061a 0%, #090005 100%);
+    }canvas { display: block; }
+    #name {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -52%) scale(0.8);
+      font-family: "Great Vibes", cursive; font-size: clamp(3.5rem, 10vw, 6.8rem);
+      color: #fff5f9; opacity: 0; pointer-events: none;
+      text-shadow: 0 0 15px #ff4d94, 0 0 40px #ff0066;
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+    #name.show { opacity: 1; transform: translate(-50%, -52%) scale(1); }
+  </style>
+</head><body>
+  <canvas id="c"></canvas>
+  <div id="name">Fatima</div>
+  <script>
+    const c = document.getElementById("c");
+    const ctx = c.getContext("2d");
+    const nameEl = document.getElementById("name");
+    const pinks = ["#ff80b3", "#ff4d94", "#ff99c2", "#ff1a75"];
+    let w, h, s, items = [], t0 = 0, raf = null;function size() {
+      w = c.width = window.innerWidth;
+      h = c.height = window.innerHeight;
+      s = Math.min(w, h) / 36;
+    }
 
-function fillPage(linesBox, numBox, pageIdx) {
-  linesBox.innerHTML = "";
-  var list = pages[pageIdx] || [];
-  for (var i = 0; i < list.length; i++) {
-    var d = document.createElement("div");
-    d.className = "prose-line";
-    d.textContent = list[i];
-    linesBox.appendChild(d);
-  }
-  numBox.textContent = list.length ? (pageIdx + 1) : "";
-}
+    function heart(a, k) {
+      const x = 16 * Math.pow(Math.sin(a), 3) * k;
+      const y = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * k;
+      return { x, y };
+    }function init() {
+      size();
+      items = [];
+      t0 = performance.now();
+      nameEl.classList.remove("show");
+      const cx = w / 2, cy = h / 2, dist = Math.hypot(w, h) * 0.6;
+      const layers = [1, 0.82, 0.64, 0.45];
+      layers.forEach((k, li) => {
+        const n = Math.floor(52 * k);
+        for (let i = 0; i < n; i++) {
+          const p = heart((i / n) * Math.PI * 2 + li * 0.2, k);
+          if (Math.abs(p.y) < 3.2 && Math.abs(p.x) < 7.2 && k < 0.6) continue;
+          const ang = Math.random() * Math.PI * 2;items.push({
+            hx: p.x, hy: p.y,
+            sx: cx + Math.cos(ang) * dist, sy: cy + Math.sin(ang) * dist,
+            delay: li * 550 + i * 32, dur: 950,
+            color: pinks[(i + li) % pinks.length]
+          });
+        }
+      });
+    }
 
-function renderSpread(idx) {
-  spreadIndex = idx;
-  var rIdx = spreadIndex * 2;
-  fillPage(rightLinesEl, rightNumEl, rIdx);
-  fillPage(leftLinesEl, leftNumEl, rIdx + 1);
-  nextBtnEl.disabled = false;
-}
-function flipSpread(nextIdx, dir) {
-  var c = (dir === "next") ? "leaf-next" : "leaf-prev";
-  rightPageEl.className = "book-page page-right " + c;
-  leftPageEl.className = "book-page page-left " + c;
-  setTimeout(function() {
-    renderSpread(nextIdx);
-    rightPageEl.className = "book-page page-right";
-    leftPageEl.className = "book-page page-left";
-  }, 240);
-}
-openBtnEl.onclick = function() {
-  coverEl.style.display = "none";
-  openBookEl.style.display = "grid";
-  controlsEl.style.display = "flex";
-  renderSpread(0);
-};
-prevBtnEl.onclick = function() {
-  if (spreadIndex === 0) {
-    openBookEl.style.display = "none";
-    controlsEl.style.display = "none";
-    coverEl.style.display = "flex";
-  } else {
-    flipSpread(spreadIndex - 1, "prev");
-  }
-};
-nextBtnEl.onclick = function() {
-  if ((spreadIndex * 2 + 1) < pages.length - 1) {
-    flipSpread(spreadIndex + 1, "next");
-  } else {
-    openBookEl.style.display = "none";
-    controlsEl.style.display = "none";
-    coverEl.style.display = "flex";
-  }
-};
-</script>
+    function ease(x) { return 1 - Math.pow(1 - x, 3); }function draw(now) {
+      const el = now - t0;
+      ctx.clearRect(0, 0, w, h);
+      if (el > 2800) nameEl.classList.add("show");
+      const beat = el > 2800 ? 1 + 0.05 * Math.sin(((el - 2800) / 1400) * Math.PI * 2) : 1;
+      const cx = w / 2, cy = h / 2;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.shadowColor = "#ff1a75"; ctx.shadowBlur = 8;
+      ctx.font = `600 ${Math.max(8, Math.min(12, s * 0.55))}px sans-serif`;for (const it of items) {
+        const d = el - it.delay;
+        if (d <= 0) continue;
+        const p = ease(Math.min(1, d / it.dur));
+        const x = it.sx + (cx + it.hx * s * beat - it.sx) * p;
+        const y = it.sy + (cy + it.hy * s * beat - it.sy) * p;
+        ctx.globalAlpha = p;
+        ctx.fillStyle = it.color;
+        ctx.fillText("i love you", x, y);
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(draw);
+    }
+
+    function restart() { cancelAnimationFrame(raf); init(); raf = requestAnimationFrame(draw); }
+    window.addEventListener("resize", restart);
+    document.addEventListener("click", restart);
+    restart();
+  </script>
 </body>
 </html>
